@@ -1,0 +1,43 @@
+/* Small usability additions; all existing visibility and financial gates remain authoritative. */
+.more-functions-button { display: none; }
+.more-functions-dialog { width: min(500px, calc(100% - 28px)); max-height: calc(100dvh - 40px); padding: 24px; color: var(--ink); overflow-y: auto; overscroll-behavior: contain; }
+.more-functions-dialog::backdrop { background: #071a3666; backdrop-filter: blur(6px); }
+.more-functions-head { display: flex; justify-content: space-between; gap: 18px; align-items: center; margin-bottom: 22px; }
+.more-functions-head span { color: var(--blue); font-size: 12px; font-weight: 650; }
+.more-functions-head h2 { margin: 6px 0 0; font-size: 23px; line-height: 1.4; }
+.more-functions-head > button { flex: none; border: 0; border-radius: 12px; width: 38px; height: 38px; background: #eef4fc; color: #426080; font-size: 26px; line-height: 1; }
+.more-functions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.more-functions-grid > button { display: flex; align-items: center; gap: 11px; min-height: 80px; min-width: 0; padding: 14px 12px; border: 1px solid var(--line); border-radius: 16px; text-align: left; background: #f8fbff; color: var(--ink); font-size: 13px; font-weight: 650; line-height: 1.5; }
+.more-functions-grid > button > img, .more-settings-icon { width: 34px; height: 36px; object-fit: contain; flex: none; }
+.more-settings-icon { display: grid; place-items: center; color: var(--blue); font-size: 30px; }
+.more-functions-grid > button.active { border-color: #8cbaff; background: #edf5ff; }
+.more-functions-grid > button:hover { background: #edf5ff; }
+.more-functions-grid > button.network-pending { opacity: .6; }
+.more-functions-grid small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 3px; }
+.more-functions-grid .network-pending small::after { content: none; }
+.more-functions-grid [hidden], .action-help[hidden], .action-help button[hidden] { display: none; }
+.action-help { margin: 11px 0 0; color: var(--muted); font-size: 12px; line-height: 1.75; overflow-wrap: anywhere; }
+#privacy-action-help { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+#privacy-action-help[hidden] { display: none; }
+#privacy-action-retry { flex: none; border: 1px solid #d9d0ff; border-radius: 9px; padding: 7px 10px; background: #faf8ff; color: #6451c4; font-size: 12px; line-height: 1.5; }
+@media (max-width: 940px) {
+  .more-functions-button { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--blue); }
+  .bottom-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (min-width: 681px) and (max-width: 940px) {
+  .workspace > header { gap: 10px; padding-inline: 16px; }
+  .mobile-brand { margin-right: auto; }
+  .mobile-brand b { font-size: 17px; }
+  .header-actions { gap: 7px; }
+  .header-actions .wallet-button { min-width: 132px; }
+}
+@media (max-width: 680px) {
+  .more-functions-button { position: absolute; left: 16px; top: 13px; }
+  .mobile-brand { margin-left: 43px; padding-right: 104px; min-height: 34px; }
+  .mobile-brand b { font-size: 17px; }
+  .more-functions-dialog { margin: auto auto 12px; padding: 22px 18px calc(22px + env(safe-area-inset-bottom)); border-radius: 24px; }
+}
+@media (max-width: 360px) {
+  .more-functions-grid > button { gap: 8px; padding: 12px 9px; font-size: 12px; }
+  .more-functions-grid > button > img, .more-settings-icon { width: 29px; }
+}

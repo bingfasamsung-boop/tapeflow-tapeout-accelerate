@@ -1,0 +1,15 @@
+.miner-site-entry{align-items:center;gap:12px;margin:6px 0;padding:11px 14px;border-radius:14px;color:inherit;text-decoration:none;background:linear-gradient(115deg,#e9f3ff,#f6fcff);border:1px solid #dbeaff}
+.miner-site-entry img{object-fit:contain;flex:none}
+.miner-site-entry small{margin-left:auto;color:#336caf;font-size:10px}
+.quick-grid .miner-home-entry{border:1px solid var(--line);border-radius:18px;background:#fff;min-width:0;min-height:113px;padding:18px;text-align:left;box-shadow:0 5px 18px rgba(23,66,122,.04);color:var(--ink);text-decoration:none;font:inherit}
+.quick-grid .miner-home-entry:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.bottom-nav .miner-mobile-entry{border:0;background:none;color:#6c7d91;font-size:10px;place-items:center;gap:2px;text-decoration:none}
+.miner-home-entry:focus-visible,.miner-site-entry:focus-visible,.miner-mobile-entry:focus-visible{outline:2px solid #126bfa;outline-offset:3px}
+.pinhaokuang-bsc-entry{display:none}
+html[data-pinhaokuang-chain="56"] .miner-site-entry,html[data-pinhaokuang-chain="196"] .miner-site-entry{display:flex}
+html[data-pinhaokuang-chain="56"] .miner-home-entry,html[data-pinhaokuang-chain="196"] .miner-home-entry{display:block}
+html[data-pinhaokuang-chain="56"] .miner-mobile-entry,html[data-pinhaokuang-chain="196"] .miner-mobile-entry{display:grid}
+html[data-pinhaokuang-chain="56"] .pinhaokuang-non-bsc-entry{display:none}
+@media(max-width:560px){.quick-grid .miner-home-entry{padding:14px;min-height:110px}}
+
+html[data-pinhaokuang-chain="196"] .bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr))}

@@ -1,0 +1,21 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs/promises';import os from 'node:os';import path from 'node:path';import {createRequire} from 'node:module';import {startServer} from '../src/server.mjs';import {readAccessText} from '../public/read-access-protocol.mjs';
+const E=createRequire(import.meta.url)('../../../contracts/node_modules/ethers'),wallet=new E.Wallet(E.id('LOCAL ONLY read access')),other=new E.Wallet(E.id('LOCAL ONLY wrong signer'));
+test('read-only login proves wallet control without creating profiles, keys or write permissions',async()=>{
+  const directory=await fs.mkdtemp(path.join(os.tmpdir(),'tapeflow-read-access-')),server=await startServer({port:0,directory,demo:false,chain:null});
+  const request=async(route,body,cookie)=>{const response=await fetch(server.origin+'/api'+route,{method:body===undefined?'GET':'POST',headers:{Origin:server.origin,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})},body:body===undefined?undefined:JSON.stringify(body)});return {status:response.status,body:await response.json(),cookie:response.headers.get('set-cookie')?.split(';')[0]}};
+  try{
+    assert.equal((await request('/orders')).status,401);
+    const c=await request('/auth/challenge',{wallet:wallet.address,chainId:56,purpose:'read'});assert.equal(c.status,200);assert.equal(c.body.text,readAccessText({origin:server.origin,wallet:wallet.address,chainId:56,id:c.body.id,expiresAt:c.body.expiresAt}));assert(!c.body.text.includes('Record signing key:'));
+    assert.equal((await request('/auth/verify',{id:c.body.id,signature:await other.signMessage(c.body.text)})).status,401);
+    const logged=await request('/auth/verify',{id:c.body.id,signature:await wallet.signMessage(c.body.text),scope:'communication'});assert.equal(logged.status,200);assert.equal(logged.body.scope,'read');const cookie=logged.cookie;
+    const active=await request('/auth/session',undefined,cookie);assert.equal(active.body.scope,'read');assert.equal(active.body.recordPublicKey,null);assert.equal(active.body.publicKey,undefined);assert.equal(active.body.chainId,56);assert.equal((await request('/orders',undefined,cookie)).status,200);assert.equal((await request('/orders/TF-1111111111111111',undefined,cookie)).status,404);
+    for(const route of ['/orders','/orders/TF-1111111111111111/message','/orders/TF-1111111111111111/rules','/orders/TF-1111111111111111/approve','/orders/TF-1111111111111111/chat/authorize','/orders/TF-1111111111111111/funding/context','/tapesend/setup/quote','/tokens/resolve'])assert.equal((await request(route,{},cookie)).status,403,route);
+    assert.equal((await request('/profiles/'+wallet.address,undefined,cookie)).status,403);
+    assert.equal((await request('/auth/verify',{id:c.body.id,signature:await wallet.signMessage(c.body.text)})).status,401,'Nonce is one-time');
+    assert.equal((await request('/auth/challenge',{wallet:wallet.address,chainId:56,purpose:'read',publicKey:'0x'+'11'.repeat(32)})).status,400,'No message/key delegation in read login');
+    assert.equal((await request('/auth/challenge',{wallet:wallet.address,chainId:56,purpose:'arbitrary'})).status,400);
+    const full=await request('/auth/challenge',{wallet:wallet.address,chainId:56,publicKey:'0x'+'12'.repeat(32),recordPublicKey:'0x'+'13'.repeat(32)});const upgraded=await request('/auth/verify',{id:full.body.id,signature:await wallet.signMessage(full.body.text)},cookie);assert.equal(upgraded.body.scope,'communication');const record=await request('/auth/session',undefined,upgraded.cookie);assert.equal(record.body.publicKey,'0x'+'12'.repeat(32));assert.equal(record.body.recordPublicKey,'0x'+'13'.repeat(32));
+    const readAgain=await request('/auth/challenge',{wallet:wallet.address,chainId:56,purpose:'read'});const readLogin=await request('/auth/verify',{id:readAgain.body.id,signature:await wallet.signMessage(readAgain.body.text)});assert.equal((await request('/auth/session',undefined,readLogin.cookie)).body.publicKey,'0x'+'12'.repeat(32),'Read login never overwrites an existing encryption profile');
+    assert.equal((await request('/logout',{},readLogin.cookie)).status,200);assert.equal((await request('/orders',undefined,readLogin.cookie)).status,401);
+  }finally{await server.close()}
+});

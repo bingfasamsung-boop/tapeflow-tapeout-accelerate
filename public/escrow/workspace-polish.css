@@ -1,0 +1,87 @@
+/* Both escrow entry points share presentation, never application state. */
+body { background: #f5f8fd; }
+button, a, summary { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #71a8fa; outline-offset: 3px; }
+button { line-height: 1.55; }
+input, select, textarea { min-width: 0; border-color: #d6e2f2; background-color: #fcfdff; }
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select { min-height: 46px; }
+input::placeholder, textarea::placeholder { color: #8a9bb1; }
+input:focus, select:focus, textarea:focus { background: #fff; box-shadow: 0 0 0 3px #1268f315; }
+textarea { line-height: 1.8; }
+.site-header { padding-inline: clamp(20px,3vw,40px); }
+.site-header .wallet-controls { gap: 9px; }
+.layout { max-width: 1760px; }
+.layout > aside { border-right-color: #e2eaf6; }
+.layout > main { padding: clamp(22px,3vw,40px); min-width: 0; }
+.start { gap: 28px 34px; }
+.start h1 { font-size: clamp(35px,3.8vw,57px); text-wrap: balance; letter-spacing: -1.5px; }
+.hero-copy > p { line-height: 1.95; font-size: 14px; }
+.start-card { border-radius: 24px; padding: 28px; box-shadow: 0 8px 30px #183c7210; }
+.start-features > article { padding: 24px; border-radius: 18px; }
+.start-features p { line-height: 1.9; }
+.start-help { background: #fff; border-radius: 16px; padding: 20px 24px; }
+.identity, .lookup textarea { overflow-wrap: anywhere; }
+.order-item { padding: 14px; border-radius: 13px; }
+.order-item.active { background: #f0f6ff; }
+.room-heading { gap: 16px; }
+.room-heading h1 { line-height: 1.4; overflow-wrap: anywhere; }
+.room-grid > * { min-width: 0; }
+.chat-card, .rules-card { padding: 26px; border-radius: 22px; }
+.panel-heading { gap: 12px; }
+.chat { scrollbar-width: thin; }
+.bubble { padding: 14px 17px; line-height: 1.9; overflow-wrap: anywhere; }
+.composer-actions { flex-wrap: wrap; gap: 9px; }
+.rule-row { padding-block: 15px; }
+.rule-row > div { line-height: 1.8; overflow-wrap: anywhere; }
+.rule-row.amount > div { font-variant-numeric: tabular-nums; }
+.funding-actions { gap: 9px; }
+.funding-actions button { min-height: 45px; white-space: normal; line-height: 1.65; }
+.technical { padding: 16px; border-radius: 14px; }
+.technical code, .technical p { overflow-wrap: anywhere; }
+.steps { gap: 12px; }
+.steps li { line-height: 1.7; }
+dialog { max-height: calc(100dvh - 32px); border: 1px solid #dce6f5; border-radius: 23px; box-shadow: 0 28px 100px #102a4e38; }
+dialog::backdrop { background: #122b4b66; backdrop-filter: blur(5px); }
+.dialog-body { padding: 28px; }
+.dialog-heading { gap: 16px; align-items: flex-start; margin-bottom: 22px; }
+.dialog-heading h2 { font-size: 23px; letter-spacing: -.5px; line-height: 1.4; }
+.dialog-heading > button { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 10px; background: #f0f5fd; color: #617b9c; padding: 0; }
+.dialog-body label { line-height: 1.75; }
+.dialog-body .fields { gap: 16px; }
+.dialog-body .hint { font-size: 12px; line-height: 1.9; }
+.fixed-rule { padding: 17px; border-radius: 14px; }
+.fixed-rule p, .review-warning { line-height: 1.9; }
+.share-actions { flex-wrap: wrap; gap: 9px; }
+.share-actions button { min-height: 44px; }
+.connected-wallet-address, .wallet-assets { border-radius: 15px; }
+.connected-wallet-address code { line-height: 1.85; }
+.escrow-disclosures { font-size: 12px; line-height: 1.9; }
+@media (max-width: 1080px) {
+  .start { grid-template-columns: minmax(0,1fr); }
+  .start-features { gap: 12px; }
+  .start-features > article { padding: 20px; }
+}
+@media (max-width: 760px) {
+  .site-header { padding: 16px; gap: 15px; }
+  .layout > main { padding: 24px 16px; }
+  .start h1 { font-size: clamp(33px,8vw,45px); letter-spacing: -1px; }
+  .start { gap: 24px; }
+  .start-card { padding: 22px; border-radius: 20px; }
+  .start-features { grid-template-columns: minmax(0,1fr); }
+  .start-features > article { padding: 22px; }
+  .start-help { padding: 19px 22px; }
+  .start-order-actions { gap: 10px; }
+  .escrow-choice { padding: 15px 12px; }
+  .chat-card, .rules-card { padding: 20px; border-radius: 19px; }
+  .steps { padding: 10px 14px; gap: 6px; }
+  .steps li { font-size: 11px; }
+  .dialog-body { padding: 23px 20px; }
+  .dialog-heading h2 { font-size: 21px; }
+  .share-actions button { flex: 1 1 130px; }
+}
+@media (max-width: 380px) {
+  .start-order-actions { grid-template-columns: minmax(0,1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  button, input, select, textarea { transition: none; }
+}

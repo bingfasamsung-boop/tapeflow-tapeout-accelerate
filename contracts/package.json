@@ -1,0 +1,27 @@
+{
+  "name": "tapeflow-x-contracts",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:xlayer": "hardhat run scripts/deploy.js --network xlayer",
+    "deploy:escrow:xlayer": "hardhat run scripts/deploy-escrow-v2.js --network xlayer",
+    "deploy:packet:xlayer": "hardhat run scripts/deploy-packet-v2.js --network xlayer",
+    "deploy:lock:xlayer": "hardhat run scripts/deploy-lock.js --network xlayer",
+    "deploy:bsc": "hardhat run scripts/deploy.js --network bsc",
+    "deploy:escrow:bsc": "hardhat run scripts/deploy-escrow-v2.js --network bsc",
+    "deploy:packet:bsc": "hardhat run scripts/deploy-packet-v4.js --network bsc",
+    "deploy:packet-v5:bsc": "hardhat run scripts/deploy-packet-v5.js --network bsc",
+    "deploy:oracle:bsc": "hardhat run scripts/deploy-oracle.js --network bsc",
+    "deploy:lock:bsc": "hardhat run scripts/deploy-lock-v2.js --network bsc"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "3.0.8",
+    "@openzeppelin/contracts": "5.0.2",
+    "chai": "4.5.0",
+    "ethers": "6.13.4",
+    "hardhat": "2.22.17",
+    "tapekit-send-local": "file:local-dependencies/tapekit-send-local"
+  }
+}

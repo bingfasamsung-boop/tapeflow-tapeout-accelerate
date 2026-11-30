@@ -1,0 +1,10 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs/promises';import os from 'node:os';import path from 'node:path';import {createRequire} from 'node:module';import {startServer} from '../src/server.mjs';import {openMainnetTapeSend} from '../src/mainnet-tapesend.mjs';
+const E=createRequire(import.meta.url)('../../../contracts/node_modules/ethers');
+test('an explicitly empty validation allowlist means public, not an invalid zero-wallet canary',async()=>{
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'tapeflow-public-access-test-')),s=await startServer({port:0,directory:dir,canaryWallets:[]});
+  try{const m=await(await fetch(s.origin+'/api/meta')).json();assert.equal(m.canary,false);const response=await fetch(s.origin+'/api/auth/challenge',{method:'POST',headers:{'content-type':'application/json',Origin:s.origin},body:JSON.stringify({wallet:'0x1111111111111111111111111111111111111111',chainId:56,publicKey:'0x'+'11'.repeat(32)})});assert.equal(response.status,200,await response.text())}finally{await s.close()}
+});
+test('public TapeSend startup requires explicit HTTPS and retains correlated-witness disclosure',async()=>{
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'tapeflow-public-tapesend-test-')),store={data:{},mutate:async fn=>fn(store.data)},cfg={schema:'tapeflow.tapesend.mainnet.v1',chains:{196:{readUrls:['https://rpc.xlayer.tech','https://xlayerrpc.okx.com'],witnessUrl:'https://xlayerrpc.okx.com',broadcastUrl:'https://rpc.xlayer.tech',confirmations:3,purchasePolicy:'low-cost-available',allowCorrelatedWitness:true}}};await fs.writeFile(path.join(dir,'tapesend-mainnet.json'),JSON.stringify(cfg));
+  await assert.rejects(()=>openMainnetTapeSend(E,{directory:dir,store,enabled:true,canaryWallets:[]}));const runtime=await openMainnetTapeSend(E,{directory:dir,store,enabled:true,publicOrigin:'https://tapeflow.world',canaryWallets:[]});assert(runtime.setup.public().realPurchasesEnabled);assert.equal(runtime.setup.public().chains[196].verification,'two-correlated-endpoints');for(const r of Object.values(runtime.setup.runtimes)){r.primary.destroy();r.witness.destroy()}
+});

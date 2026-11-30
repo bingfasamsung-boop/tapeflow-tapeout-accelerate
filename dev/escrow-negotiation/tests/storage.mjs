@@ -1,0 +1,8 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import {LocalStore} from '../src/store.mjs';
+const directory=await fs.mkdtemp(path.join(os.tmpdir(),'tapeflow-storage-')),key=crypto.randomBytes(32),iv=crypto.randomBytes(12),cipher=crypto.createCipheriv('aes-256-gcm',key,iv),original={orders:{legacy:{title:'旧版加密存储保留'}},profiles:{}},body=Buffer.concat([cipher.update(JSON.stringify(original)),cipher.final()]);await fs.writeFile(path.join(directory,'storage.key'),key);const legacy=Buffer.concat([iv,cipher.getAuthTag(),body]);await fs.writeFile(path.join(directory,'store.enc'),legacy);
+const a=await new LocalStore(directory).open(),b=await new LocalStore(directory).open();assert.deepEqual(a.data,original);await a.mutate(data=>{data.orders.next={value:1}});await assert.rejects(b.mutate(data=>{data.orders.bad={}}),/另一服务实例/);a.close();b.close();const restored=await new LocalStore(directory).open();assert(restored.data.orders.next);assert(!restored.data.orders.bad);assert.deepEqual(await fs.readFile(path.join(directory,'store.enc')),legacy);await restored.backup(path.join(directory,'backup.json'));const backup=JSON.parse(await fs.readFile(path.join(directory,'backup.json'),'utf8'));assert(backup.payload&&!JSON.stringify(backup).includes('旧版加密存储'));assert(!Buffer.from(await fs.readFile(path.join(directory,'store.sqlite'))).includes(Buffer.from('旧版加密存储')));restored.close();console.log(JSON.stringify({passed:true,legacyMigrationPreservesSource:true,sqliteDurable:true,staleWriterRejected:true,encryptedBackup:true}));

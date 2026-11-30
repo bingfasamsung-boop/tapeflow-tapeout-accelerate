@@ -1,0 +1,32 @@
+{
+  "network": "X Layer",
+  "chainId": 196,
+  "readOnlyEvidenceBlock": 77118538,
+  "processor": {
+    "address": "0x173b0C58d08e053ae6a2c2Ffe4bB51C37C03C9A3",
+    "localCircuitId": 1,
+    "tapeName": "1.2.247"
+  },
+  "deweb": {
+    "container": "0x634934CC33bfB79cA9eb17F1a22b960906416894",
+    "url": "https://1-2-247.tapekit.org/"
+  },
+  "pinnedRuntimeCode": {
+    "hub": {
+      "address": "0xd0fecb3371d5ddcde9bfef436d1e0dfba8b8e074",
+      "codeHash": "0x5ce03681f2830fba4607a3c53acdacd0f096f71d26c0d87711f0b3882969baac"
+    },
+    "v2": {
+      "address": "0x73bebf28704e0d4e56edd559291484c18c091ed5",
+      "codeHash": "0x8621cbab6ede515c9ef4003e34f661c2199a04f05920feb658313b30160189af"
+    },
+    "v1": {
+      "address": "0xf3abe290c5086b39e7e25a8786a18ce53e08e47a",
+      "codeHash": "0x729836243404c93df76f36b4466139a61abedef4df8be634b2f8db41b12a21f5"
+    },
+    "oracle": {
+      "address": "0x6fe2cace8c8cd8d5f833ac6d9d479e6050e8549c",
+      "codeHash": "0xef13889b6689eed1bf06708ccbaab255a835f29c95083e56ed9ae845f384ddf5"
+    }
+  }
+}

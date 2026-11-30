@@ -1,0 +1,10 @@
+import {address,parseContainer,resolveContainer,same} from './deweb-protocol.mjs';
+const rpcUrls=['https://rpc.xlayer.tech','https://xlayerrpc.okx.com'];let seq=0;
+function publicRequest(url,signal){return async(method,params=[])=>{const r=await fetch(url,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:++seq,method,params}),signal:signal?AbortSignal.any([signal,AbortSignal.timeout(10000)]):AbortSignal.timeout(10000)});if(!r.ok)throw Error('RPC_UNAVAILABLE');const q=await r.json();if(q.error||q.result===undefined)throw Error(q.error?.message||'RPC_UNAVAILABLE');return q.result}}
+export async function resolveXLayerContainer(value,{signal}={}){const calls=rpcUrls.map(url=>publicRequest(url,signal)),heads=await Promise.all(calls.map(request=>request('eth_getBlockByNumber',['latest',false]))),height=heads.reduce((n,b)=>BigInt(b.number)<n?BigInt(b.number):n,BigInt(heads[0].number))-2n,tag='0x'+height.toString(16);const results=await Promise.all(calls.map(async request=>{const block=await request('eth_getBlockByNumber',[tag,false]);return resolveContainer(value,(method,params=[])=>method==='eth_getBlockByNumber'&&params[0]==='latest'?Promise.resolve(block):request(method,params))}));const a=results[0],b=results[1];if(!same(a.container,b.container)||!same(a.holder,b.holder)||!same(a.circuits,b.circuits)||a.blockHash!==b.blockHash)throw Error('RPC_DISAGREEMENT');return {...a,source:'mainnet-read-only',nodes:2};}
+export class AddressOrContainerInput {
+  constructor(input,{mode='container'}={}){this.input=input;this.mode=mode;}
+  setMode(mode){this.mode=mode;this.input.placeholder=mode==='container'?'1.2.247 / 0x…':'0x…';}
+  validate(){const value=this.input.value.trim();if(this.mode==='container')return parseContainer(value);if(!address(value))throw Error('INVALID_ADDRESS');return {address:value.toLowerCase()};}
+  async resolve(options={}){const p=this.validate();return this.mode==='container'?resolveXLayerContainer(this.input.value,options):p;}
+}

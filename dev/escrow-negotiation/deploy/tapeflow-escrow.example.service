@@ -1,0 +1,24 @@
+# Future deployment template only. No remote service was installed.
+[Unit]
+Description=TapeFlow bilateral escrow API and UI
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tapeflow-escrow
+Group=tapeflow-escrow
+WorkingDirectory=/opt/tapeflow
+Environment=TAPEFLOW_PUBLIC_ORIGIN=https://escrow.tapeflow.world
+ExecStart=/usr/bin/node /opt/tapeflow/dev/escrow-negotiation/src/server.mjs --data /var/lib/tapeflow-escrow --port 8895
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/tapeflow-escrow
+
+[Install]
+WantedBy=multi-user.target

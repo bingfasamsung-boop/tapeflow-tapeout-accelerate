@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import {guardedTransaction} from './transaction-guard.mjs';
+const address='0x'+'1'.repeat(40),target='0x'+'2'.repeat(40),hash='0x'+'a'.repeat(64),blockHash='0x'+'b'.repeat(64);
+async function spec(){const dir=await fs.mkdtemp(path.join(os.tmpdir(),'tapeflow-guard-'));return{rpcUrl:'mock',address,transaction:{to:target,data:'0x1234'},ledgerFile:path.join(dir,'ledger.json'),allowedTargets:[target],lock:(_file,task)=>task(),send:async()=>hash,clock:()=>1000,rpcCall:async(_url,method)=>({eth_chainId:'0x38',eth_gasPrice:'0x1',eth_estimateGas:'0x100',eth_getBalance:'0x1000000000000000',eth_getTransactionCount:'0x4',eth_getTransactionReceipt:{status:'0x1',blockNumber:'0x1',blockHash},eth_getBlockByNumber:{hash:blockHash}}[method])}}
+test('confirmed transaction saves nonce and durable conservative gas budget',async()=>{const s=await spec();let nonce;const result=await guardedTransaction({...s,send:async input=>{nonce=input.nonce;return hash}});assert.equal(nonce,4);assert.equal(result.hash,hash);const saved=JSON.parse(await fs.readFile(s.ledgerFile));assert.equal(saved.pending,null);assert.equal(saved.reserved,'320')});
+test('ambiguous broadcast remains locked after restart and never calls send again',async()=>{const s=await spec();await assert.rejects(guardedTransaction({...s,send:async()=>{throw Error('connection lost')}}),/connection lost/);let called=false;await assert.rejects(guardedTransaction({...s,send:async()=>{called=true;return hash}}),/manual_reconciliation/);assert.equal(called,false)});
+test('reserve, daily cost, chain, target and principal checks reject before signing',async()=>{const s=await spec();await assert.rejects(guardedTransaction({...s,minBalance:10n**30n}),/reserve/);await assert.rejects(guardedTransaction({...s,dailyLimit:1n}),/daily/);await assert.rejects(guardedTransaction({...s,chainId:196}),/chain/);await assert.rejects(guardedTransaction({...s,allowedTargets:[]}),/target/);await assert.rejects(guardedTransaction({...s,transaction:{...s.transaction,value:1n}}),/principal/)});
+test('a previously broadcast pending hash is reconciled before another send',async()=>{const s=await spec();await fs.writeFile(s.ledgerFile,JSON.stringify({day:0,reserved:'320',pending:{hash,nonce:3,job:'old'}}));assert.equal((await guardedTransaction(s)).hash,hash)});

@@ -1,0 +1,18 @@
+{
+  "name": "tapeflow-tapeout-accelerate",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "verify": "node scripts/verify-public.mjs",
+    "test": "node --test test/*.test.mjs",
+    "build:checkout": "node scripts/compile-checkout.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "ethers": "6.17.0"
+  }
+}

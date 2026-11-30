@@ -1,0 +1,15 @@
+.packet-token-picker{position:relative;flex:1;min-width:0;align-self:stretch}
+.packet-token-picker .packet-token-native{position:absolute!important;width:1px!important;height:1px!important;left:0;top:0;opacity:0;padding:0;border:0;pointer-events:none;clip-path:inset(50%)}
+.token-row .packet-token-trigger{width:100%;min-height:54px;display:flex;align-items:center;gap:11px;text-align:left;padding:8px 13px;border:1px solid #ccd9e8;border-radius:13px;background:linear-gradient(110deg,#fff,#f9fbff);color:var(--ink,#071a36);box-shadow:0 2px 5px #1c4a7605;white-space:normal}
+.packet-token-trigger:hover{border-color:#9cb9df}.packet-token-trigger:focus-visible,.packet-token-picker.is-open .packet-token-trigger{outline:none;border-color:#79a8ed;box-shadow:0 0 0 3px #eaf2ff}
+.packet-token-icon{position:relative;display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px #102a4b0a;background:#edf3fb}
+.packet-token-icon img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:50%;background:#fff}.packet-token-fallback{font-size:14px;font-weight:750;color:#486a98}.packet-token-icon.has-logo .packet-token-fallback{visibility:hidden}
+.packet-token-selected-copy,.packet-token-option-copy{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.packet-token-selected-copy b,.packet-token-option-copy b{font-size:14px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.packet-token-selected-copy small,.packet-token-option-copy small{font-size:10px;color:var(--muted,#64748b);line-height:1.4;overflow-wrap:anywhere}
+.packet-token-chevron{font-size:19px;line-height:1;color:#74849e;transition:transform .15s}.is-open .packet-token-chevron{transform:rotate(180deg)}
+.packet-token-menu{position:absolute;top:calc(100% + 7px);left:0;right:0;z-index:30;padding:6px;background:#fff;border:1px solid #d9e3f1;border-radius:15px;box-shadow:0 14px 36px #102a4b24;max-height:300px;overflow-y:auto;overscroll-behavior:contain}
+.packet-token-menu[hidden]{display:none}.packet-token-picker.opens-up .packet-token-menu{top:auto;bottom:calc(100% + 7px)}
+.token-row .packet-token-menu .packet-token-option{width:100%;border:0;background:transparent;border-radius:10px;display:flex;align-items:center;gap:11px;text-align:left;padding:10px;min-height:58px;color:var(--ink,#071a36);white-space:normal}
+.packet-token-menu .packet-token-option:hover,.packet-token-menu .packet-token-option.keyboard-active{background:#f3f7fe}.token-row .packet-token-menu .packet-token-option[aria-selected="true"]{background:#edf4ff}.packet-token-check{width:18px;flex:0 0 18px;font-size:17px;font-weight:700;color:#1769e0}
+@media(max-width:700px){.token-row .packet-token-trigger{min-height:54px;padding:8px 11px;gap:9px}.packet-token-menu{border-radius:13px}.packet-token-selected-copy b,.packet-token-option-copy b{font-size:14px}.token-row .packet-token-menu .packet-token-option{min-height:60px}.packet-token-menu{max-height:min(300px,45vh)}}
+@media(prefers-reduced-motion:reduce){.packet-token-chevron{transition:none}}

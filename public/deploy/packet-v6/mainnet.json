@@ -1,0 +1,32 @@
+{
+  "schema": "tapeflow-packet-v6-deployment-1",
+  "planHash": "ffa54d40d2fc867fa47d332e024e1e1140c763898af5db1b90ac64f36697227a",
+  "mainnetVerified": true,
+  "fundedMainnetTested": false,
+  "records": {
+    "56": {
+      "hash": "0x6d216bf7bd3b649ead7292c26f795e59e0c33a2799df325fe4d68b53528529e2",
+      "address": "0xf5Fa7390B61075637Af2Ea061b5924188aC7682f",
+      "blockNumber": 127007954,
+      "chainId": 56,
+      "authorizer": "0xD25609a9CfCdBAdc4Ff777B9dF18F01a4330bc08",
+      "feeRecipient": "0x382e86E61b8C3aD6c32b8EEfdF81C5E9819703e6",
+      "verificationRpcs": [
+        "https://bsc-dataseed.bnbchain.org",
+        "https://bsc-dataseed1.defibit.io"
+      ]
+    },
+    "196": {
+      "hash": "0x430d6bb2370747a68f9160beeabcf6a4e3b8f68e112b15d4e60c3ad903262e17",
+      "address": "0xf980aA362DDE7371c0178F99a22C92431e0E6B51",
+      "blockNumber": 72947458,
+      "chainId": 196,
+      "authorizer": "0xC4537A2e9401CB4425F06ac06A196a0A0A8f11a8",
+      "feeRecipient": "0x382e86E61b8C3aD6c32b8EEfdF81C5E9819703e6",
+      "verificationRpcs": [
+        "https://rpc.xlayer.tech",
+        "https://xlayerrpc.okx.com"
+      ]
+    }
+  }
+}

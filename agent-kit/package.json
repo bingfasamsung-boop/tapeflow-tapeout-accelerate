@@ -1,0 +1,12 @@
+{
+  "name": "tapeflow-agent-kit",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "TapeFlow X read-only Circuit Firewall MCP and custom x402 v2 Hub adapter",
+  "engines": {"node": ">=24.15.0"},
+  "bin": {"tapeflow-x-pay": "bin/server.mjs"},
+  "exports": {".": "./lib/x402.mjs", "./client": "./lib/client.mjs"},
+  "files": ["bin", "lib", "examples", "README.md", "npm-shrinkwrap.json"],
+  "scripts": {"test": "node --test test/*.test.mjs"},
+  "dependencies": {"@modelcontextprotocol/server": "2.4.0", "ethers": "6.17.0", "express": "5.3.0", "zod": "4.6.7"}
+}

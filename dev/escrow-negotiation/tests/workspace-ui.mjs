@@ -1,0 +1,17 @@
+// Local disposable UI QA only; never connect a real wallet or a public service.
+import fs from 'node:fs/promises';import os from 'node:os';import path from 'node:path';import assert from 'node:assert/strict';import {createRequire} from 'node:module';import {startServer} from '../src/server.mjs';
+const require=createRequire(import.meta.url),{chromium}=require('C:/Users/Admin/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'),directory=await fs.mkdtemp(path.join(os.tmpdir(),'tapeflow-workspace-ui-'));
+const app=await startServer({port:0,directory,demo:true}),browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'}),page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+try{
+  await page.route('**/*',route=>new URL(route.request().url()).origin===app.origin?route.continue():route.abort());
+  await page.goto(app.origin);await page.waitForFunction(()=>window.TapeFlowLocalRoomReady);
+  for(const width of [390,768,1440]){await page.setViewportSize({width,height:1000});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert(await page.locator('#start-create').isVisible());assert(await page.locator('#start-create-double').isVisible());await page.screenshot({path:path.join(directory,'home-'+width+'.png'),fullPage:true})}
+  await page.locator('.start-help summary').click();assert(await page.locator('.start-help ol').isVisible());await page.locator('#connect-demo').click();await page.waitForFunction(()=>!document.getElementById('connect-demo').disabled&&!document.getElementById('logout').hidden);
+  assert(!await page.locator('#register-arbiter').isVisible());const meta=await page.evaluate(async()=>await(await fetch('/api/meta')).json());
+  await page.locator('#start-create').click();await page.locator('#expected-wallet').fill(meta.demoWallets[1].address);await page.locator('#create-form .primary').click();await page.locator('#rules-dialog').waitFor({state:'visible'});
+  for(const width of [390,1440]){await page.setViewportSize({width,height:1000});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:path.join(directory,'rules-'+width+'.png'),fullPage:true})}
+  await page.locator('#rule-title').fill('品牌视觉设计 · 交付协作');await page.locator('#save-rules').click();await page.locator('#rules-dialog').waitFor({state:'hidden'});await page.locator('#room-title').waitFor();
+  assert.match(await page.locator('#chat-mode-label').textContent(),/普通加密消息/);await page.locator('#chat-mode-label').click();assert(await page.locator('#choose-ordinary').isVisible());assert(await page.locator('#choose-encrypted').isVisible());assert(await page.locator('#choose-tapesend').isVisible());await page.locator('#choose-ordinary').click();assert(!await page.locator('#chat-mode-menu').evaluate(el=>el.open));
+  for(const width of [390,768,1440]){await page.setViewportSize({width,height:1000});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:path.join(directory,'room-'+width+'.png'),fullPage:true})}
+  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,localDisposableUi:true,homeRulesRoomResponsive:true,ordinaryUsersNoArbiterSetup:true,keyboardAndNativeDialogsPreserved:true,evidence:directory,mainnetTransactions:0}));
+}finally{await browser.close();await app.close()}

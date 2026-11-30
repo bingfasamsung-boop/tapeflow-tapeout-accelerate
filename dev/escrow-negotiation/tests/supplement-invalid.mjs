@@ -1,0 +1,26 @@
+// UI error-path fixture only; no RPC, contracts or funding transactions.
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+import {startServer} from '../src/server.mjs';
+import {builtInAssets} from '../public/protocol.mjs';
+const require=createRequire(import.meta.url),E=require('../../../contracts/node_modules/ethers'),{chromium}=require('C:/Users/Admin/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const directory=await fs.mkdtemp(path.join(os.tmpdir(),'tapeflow-supplement-invalid-')),server=await startServer({port:0,directory,demo:true,chain:null,readToken:async(id,address)=>builtInAssets(id).find(a=>a.address===address)});
+let browser;const errors=[];
+try{
+  browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+  async function pageFor(index){const context=await browser.newContext(),p=await context.newPage();p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));await p.route('**/*',r=>new URL(r.request().url()).origin===server.origin?r.continue():r.abort());await p.goto(server.origin);await p.waitForFunction(()=>window.TapeFlowLocalRoomReady);await p.locator('#demo-wallet').selectOption(String(index));await p.locator('#connect-demo').click();await p.waitForFunction(()=>!document.getElementById('logout').hidden);return p}
+  const b=await pageFor(0),s=await pageFor(1),meta=await(await fetch(server.origin+'/api/meta')).json();await b.locator('#new-order').click();await b.locator('#expected-wallet').fill(meta.demoWallets[1].address);await b.locator('#create-form .primary').click();await b.locator('#rules-dialog').waitFor({state:'visible'});await b.locator('#save-rules').click();await b.locator('#rules-dialog').waitFor({state:'hidden'});const id=(await b.locator('#room-number').textContent()).split(' · ')[0];
+  await server.store.mutate(data=>{const o=data.orders[id];o.frozen=true;o.funding={digest:E.id('UI fixture, not funded')};o.chainState={status:1,mode:'local'}});
+  await s.locator('#lookup').fill(id);await s.locator('#lookup-form button').click();
+  await b.evaluate(async id=>{
+    const {supplementProposal}=await import('/protocol.mjs'),o=await(await fetch('/api/orders/'+id)).json(),cipher='0x'+'ab'.repeat(80),p={id:crypto.randomUUID(),proposer:o.buyer,time:Date.now(),cipher,cipherHash:ethers.keccak256(cipher),contentHash:ethers.id('invalid encrypted body')},typed=supplementProposal(o,p),signed=await(await fetch('/api/demo/sign',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({index:0,typed})})).json();const result=await fetch('/api/orders/'+id+'/supplement',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...p,version:o.version,rulesHash:o.rulesHash,fundingDigest:o.funding.digest,signature:signed.signature})});if(!result.ok)throw new Error('fixture submission failed');
+  },id);
+  await s.locator('#supplements .reject-supplement').waitFor();assert.equal(await s.locator('#supplements .accept-supplement').count(),0);await s.locator('#supplements .reject-supplement').click();await s.locator('#confirm-dialog').waitFor({state:'visible'});assert((await s.locator('#action-text').textContent()).includes('无法验证或解密'));await s.locator('#action-accept').click();await s.locator('#confirm-dialog').waitFor({state:'hidden'});assert.equal(server.store.data.orders[id].supplements[0].status,'rejected');
+  const [download]=await Promise.all([s.waitForEvent('download'),s.locator('#export-room').click()]),file=path.join(directory,'export.json');await download.saveAs(file);assert.equal(JSON.parse(await fs.readFile(file,'utf8')).supplements[0].verified,false);
+  await b.waitForFunction(()=>document.getElementById('edit-rules').textContent==='申请补充规则'&&!document.getElementById('edit-rules').disabled);await b.locator('#edit-rules').click();await b.locator('#supplement-body').fill('有效补充：交付包增加安装说明。');await b.locator('#supplement-submit').click();await b.locator('#supplement-dialog').waitFor({state:'hidden'});await s.locator('#supplements .accept-supplement').waitFor();await s.locator('#supplements .accept-supplement').click();await s.locator('#confirm-dialog').waitFor({state:'visible'});await s.locator('#action-accept').click();await s.locator('#confirm-dialog').waitFor({state:'hidden'});assert.equal(server.store.data.orders[id].supplements[1].status,'accepted');assert.deepEqual(errors,[]);
+  const before=JSON.stringify(server.store.data.orders[id].supplements);await server.store.backup(path.join(directory,'encrypted-backup.json'));const {LocalStore}=await import('../src/store.mjs'),reopened=await new LocalStore(directory).open();assert.equal(JSON.stringify(reopened.data.orders[id].supplements),before);reopened.close();
+  console.log(JSON.stringify({passed:true,invalidCipherCannotBeAccepted:true,invalidCipherCanBeRejected:true,exportMarksUnverified:true,newProposalAfterReject:true,encryptedPersistence:true,fixtureOnly:true,realMainnetTransactions:0,websiteUploads:0,evidence:directory}));
+}finally{if(browser)await browser.close();await server.close()}

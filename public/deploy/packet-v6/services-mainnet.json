@@ -1,0 +1,88 @@
+{
+  "verifiedAt": "2026-10-11T11:28:29.860Z",
+  "fundedMainnetTested": false,
+  "checks": [
+    {
+      "chainId": 56,
+      "base": "https://api.tapeflow.world/bsc-v6",
+      "health": {
+        "ready": true,
+        "voucherReady": true,
+        "selfPaidVoucherClaims": true,
+        "checks": {
+          "rpcChain": true,
+          "packetHubCode": true,
+          "relayerBalance": true,
+          "claimAuthorizer": true,
+          "voucherOnlyContract": true,
+          "multiDirectedContract": true
+        },
+        "chainId": 56,
+        "packetHub": "0xf5Fa7390B61075637Af2Ea061b5924188aC7682f",
+        "blockNumber": "127011734",
+        "requestId": "2ef1e754-f26d-4440-ab64-09058aad47e3"
+      },
+      "caps": {
+        "chainId": 56,
+        "packetHub": "0xf5Fa7390B61075637Af2Ea061b5924188aC7682f",
+        "packetHubVersion": 6,
+        "voucherOnlyClaims": true,
+        "multiDirectedPackets": true,
+        "maxDirectedRecipients": 100,
+        "automaticLuckyActivation": true,
+        "automaticExpiryRefunds": true,
+        "walletSignatureClaims": true,
+        "selfPaidVoucherClaims": true,
+        "walletlessClaims": false,
+        "passwordPacketLookup": true,
+        "pricePublisher": false,
+        "priceOracle": null,
+        "priceSigner": null,
+        "walletAddress": true,
+        "tapeOutName": false,
+        "walletConnectionRequired": true
+      }
+    },
+    {
+      "chainId": 196,
+      "base": "https://api.tapeflow.world/xlayer-v6",
+      "health": {
+        "ready": true,
+        "voucherReady": true,
+        "selfPaidVoucherClaims": true,
+        "checks": {
+          "rpcChain": true,
+          "packetHubCode": true,
+          "relayerBalance": true,
+          "claimAuthorizer": true,
+          "voucherOnlyContract": true,
+          "multiDirectedContract": true
+        },
+        "chainId": 196,
+        "packetHub": "0xf980aA362DDE7371c0178F99a22C92431e0E6B51",
+        "blockNumber": "72949075",
+        "requestId": "556a05e8-215b-47de-9376-47202ad6e183"
+      },
+      "caps": {
+        "chainId": 196,
+        "packetHub": "0xf980aA362DDE7371c0178F99a22C92431e0E6B51",
+        "packetHubVersion": 6,
+        "voucherOnlyClaims": true,
+        "multiDirectedPackets": true,
+        "maxDirectedRecipients": 100,
+        "automaticLuckyActivation": true,
+        "automaticExpiryRefunds": true,
+        "walletSignatureClaims": true,
+        "selfPaidVoucherClaims": true,
+        "walletlessClaims": false,
+        "passwordPacketLookup": true,
+        "pricePublisher": false,
+        "priceOracle": null,
+        "priceSigner": null,
+        "walletAddress": true,
+        "tapeOutName": true,
+        "walletConnectionRequired": true
+      }
+    }
+  ]
+}

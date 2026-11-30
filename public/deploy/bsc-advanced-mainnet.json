@@ -1,0 +1,84 @@
+{
+  "schema": "tapeflow-bsc-advanced/v1",
+  "planHash": "70674e05ebd893e079599376382fc35defff980c1a6fafc7c5b3ff638e093955",
+  "chainId": 56,
+  "owner": "0x382e86E61b8C3aD6c32b8EEfdF81C5E9819703e6",
+  "gasWallet": "0xB4e65c8c767186c456401f7079B4A894324deC76",
+  "feeRecipient": "0x382e86E61b8C3aD6c32b8EEfdF81C5E9819703e6",
+  "bem": "0x5ce033B2bFCa3Af30b3e8C8457DeaF776A8b695a",
+  "hub": "0x2bc37ff242fcf0ac022E829ccB3b324B7cCefC08",
+  "oracle": "0x864E5419b8395B7a6921ee77d02b7e9ED8491853",
+  "minimumDeposit": "100000000",
+  "depositFeeBps": 100,
+  "withdrawFeeBps": 100,
+  "maxWithdrawFeeBps": 500,
+  "records": {
+    "budget": {
+      "hash": "0x5e2b4aa79f1c1c596cfc869698fbd218d0e5b8d4256c3d1a90148da28a60664f",
+      "address": "0x1855b71e4a9731F6C8Bff577cB3346643D8baBE9",
+      "blockNumber": 126409229
+    },
+    "lock": {
+      "hash": "0xc244cb67a228f30f0a6305aa4ad6ebf49aaf35a7f98d4d5c687fdd182158181c",
+      "address": "0x6a04a4ee4BF94aB64D5dAe5897503cfb0a8869D1",
+      "blockNumber": 126409264
+    },
+    "poseidonT3": {
+      "hash": "0x1e8b275fafec96060f289826533784d30f104b71749b82e8fbeaac57cc5befe6",
+      "address": "0x3bD471e2DE26c5b62d39F80C436fBE242D15e3A3",
+      "blockNumber": 126410347
+    },
+    "poseidonT4": {
+      "hash": "0x12e091725f91f8b4f68e3010acbaf0e6e2bb00a6c991ac90448d56fb7481a434",
+      "address": "0x926EB8F672126eC2E1E5ed719d39Ca5286e6Ca69",
+      "blockNumber": 126410412
+    },
+    "withdrawal": {
+      "hash": "0xa74c9ab4e8ad4ee152c4ab5d3903cd33037b195d12ff81ea4a63c84d4d61c301",
+      "address": "0x79bcD9C4c741a631B5312F2C9302Eecc376988E5",
+      "blockNumber": 126410484
+    },
+    "ragequit": {
+      "hash": "0x5e6b8a960eaecd596af7720c253341382a0045ea8f8efe8dae12d84844260f65",
+      "address": "0x31EeBe44f32dbf0FA0eC2e6D6757f9C8ca8B7e6D",
+      "blockNumber": 126410558
+    },
+    "implementation": {
+      "hash": "0x040778cbea57a651454434140ee4d990ab16635b68659b34786469cc69faa551",
+      "address": "0xD80a6A8359c78EA9079F43034b65b6840317ee7A",
+      "blockNumber": 126410711
+    },
+    "entrypoint": {
+      "hash": "0x9536ca704f000cab1d7605db12b21d57579530ad8a5242ba68064fe044825017",
+      "address": "0xfA727693f382225371B57AA59d83Ac24633F63Ae",
+      "blockNumber": 126410971
+    },
+    "pool": {
+      "hash": "0x82fd761b2c23e61386125340e350f9de02b87b20fbaf248f887d544ddac3936c",
+      "address": "0x196141485858E1061eb998d27f32d6aa745754E1",
+      "blockNumber": 126411203
+    },
+    "register": {
+      "hash": "0x33b5f1c7aff0a68db47e69090e3565937a95d9d63c4e551dc4e6912e5226a0a9",
+      "blockNumber": 126411347
+    }
+  },
+  "rpcVerification": [
+    {
+      "rpc": "https://bsc-dataseed.bnbchain.org",
+      "head": 126411974,
+      "verifiedAt": "2026-10-08T08:28:46.199Z",
+      "ownerBnb": "0.004928653802675373",
+      "gasWalletBnb": "0.00013885055"
+    },
+    {
+      "rpc": "https://bsc-dataseed2.bnbchain.org",
+      "head": 126412035,
+      "verifiedAt": "2026-10-08T08:29:07.834Z",
+      "ownerBnb": "0.004928653802675373",
+      "gasWalletBnb": "0.00013885055"
+    }
+  ],
+  "mainnetVerified": true,
+  "commercialCanaryPassed": false
+}

@@ -1,0 +1,1 @@
+{"version":3,"file":"common.d.ts","sourceRoot":"","sources":["../../../src/interfaces/relayer/common.ts"],"names":[],"mappings":"AACA;;GAEG;AACH,MAAM,WAAW,aAAa;IAC5B,cAAc,EAAE,KAAK,MAAM,EAAE,CAAC;IAC9B,KAAK,EAAE,KAAK,MAAM,EAAE,CAAC;IACrB,UAAU,EAAE,MAAM,CAAC;IACnB,MAAM,EAAE,MAAM,CAAC;IACf,QAAQ,EAAE,OAAO,CAAC;IAClB,uBAAuB,EAAE,KAAK,MAAM,EAAE,CAAC;CACxC"}

@@ -1,0 +1,164 @@
+{
+  "schema": "tapeflow-privacy-assets-bundle/v1",
+  "planHash": "f9987d45aad944d45750a1ae8cee8c16acbdbb6a39cfe5f96791184b2559a2ca",
+  "owner": "0x382e86E61b8C3aD6c32b8EEfdF81C5E9819703e6",
+  "complete": true,
+  "assets": {
+    "bsc-bnb": {
+      "chainId": 56,
+      "asset": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+      "symbol": "BNB",
+      "decimals": 18,
+      "entrypoint": "0xfA727693f382225371B57AA59d83Ac24633F63Ae",
+      "minimumDeposit": "1000000000000000",
+      "depositFeeBps": 100,
+      "withdrawFeeBps": 100,
+      "maxWithdrawFeeBps": 500,
+      "records": {
+        "pool": {
+          "hash": "0x76322721cc574ebd64e758787f0c90576906b6eb7f08f05bb9263acd066d5855",
+          "address": "0x95d56E127a0A6f8b0d18447b89Fe965B29ceDce9",
+          "blockNumber": 126848734
+        },
+        "register": {
+          "hash": "0x7694282a17e22a590535c3d5ef6356a87b91e6969246476411620036bb3d3d56",
+          "blockNumber": 126848979
+        }
+      }
+    },
+    "bsc-usdt": {
+      "chainId": 56,
+      "asset": "0x55d398326f99059fF775485246999027B3197955",
+      "symbol": "USDT",
+      "decimals": 18,
+      "entrypoint": "0xfA727693f382225371B57AA59d83Ac24633F63Ae",
+      "minimumDeposit": "1000000000000000000",
+      "depositFeeBps": 100,
+      "withdrawFeeBps": 100,
+      "maxWithdrawFeeBps": 500,
+      "records": {
+        "pool": {
+          "hash": "0x2e4d1b154c72756cd4ebc0c6bf8b881ef37acaec37488fbc6102001c60c62407",
+          "address": "0x2af7b3868D42554B3F7ab9407702b9B1d7d6D70b",
+          "blockNumber": 126849154
+        },
+        "register": {
+          "hash": "0x6513bea82de388ce030f5a577488b5c5efaf774f056cdb4d5fd02dfc22a04b2b",
+          "blockNumber": 126849412
+        }
+      }
+    },
+    "xlayer-usdt": {
+      "chainId": 196,
+      "asset": "0x1E4a5963aBFD975d8c9021ce480b42188849D41d",
+      "symbol": "USDT",
+      "decimals": 6,
+      "entrypoint": "0x9dD6EE0f62f7D6c5dEb6236973b7176cD0064f60",
+      "minimumDeposit": "1000000",
+      "depositFeeBps": 100,
+      "withdrawFeeBps": 100,
+      "maxWithdrawFeeBps": 500,
+      "records": {
+        "pool": {
+          "hash": "0x8f63b7e786051e6f69be2dbd747e23dc9d752f71dc898831839024d91aab0974",
+          "address": "0x4F07bfcda3D55cf801d8FB180100ad52dC7CF4F1",
+          "blockNumber": 72876559
+        },
+        "register": {
+          "hash": "0xf8f85eb8f4abd7762de9a6c45d11ef63e23f6086a5a2cb273ebaafb2ee120940",
+          "blockNumber": 72876730
+        }
+      }
+    },
+    "xlayer-bem": {
+      "chainId": 196,
+      "asset": "0x60e62Efa9405d6873C5deaBD4E6CC91c25363952",
+      "symbol": "BEM",
+      "decimals": 8,
+      "entrypoint": "0x9dD6EE0f62f7D6c5dEb6236973b7176cD0064f60",
+      "minimumDeposit": "100000000",
+      "depositFeeBps": 100,
+      "withdrawFeeBps": 100,
+      "maxWithdrawFeeBps": 500,
+      "records": {
+        "pool": {
+          "hash": "0x244d194b6d7c4c2a7229bf7e02dec3f37ba68b519fd9b3b08956f66b547d0220",
+          "address": "0x462aEaC1f7F788bF6a8a2370b7d8B5B17208887f",
+          "blockNumber": 72876858
+        },
+        "register": {
+          "hash": "0x16866a1819ff68eb5a3edd5e75e9bf4e84d39498c50fb1c69a15f436a9f30eb3",
+          "blockNumber": 72877256
+        }
+      }
+    }
+  },
+  "mainnetVerified": true,
+  "fundedWithdrawalTested": false,
+  "rpcVerification": [
+    {
+      "id": "bsc-bnb",
+      "rpc": "https://bsc-dataseed.bnbchain.org",
+      "head": 126853029,
+      "scope": "986745583405684620037600682420041197310406059029494410671543360804072184344",
+      "runtimeHash": "0xa0ecb847398104467e7e07b884394129051ed9fd1c2d6d3da039d2eb0776d448",
+      "verifiedAt": "2026-10-10T15:38:08.461Z"
+    },
+    {
+      "id": "bsc-usdt",
+      "rpc": "https://bsc-dataseed.bnbchain.org",
+      "head": 126853029,
+      "scope": "11181132001795220855862860800034800911871213289798281219038276101642096779135",
+      "runtimeHash": "0x49c35999498bfbde2e8a92439080cedd134cfbd4fc15c9b87f9d37425a962b22",
+      "verifiedAt": "2026-10-10T15:38:33.020Z"
+    },
+    {
+      "id": "bsc-bnb",
+      "rpc": "https://bsc-dataseed2.bnbchain.org",
+      "head": 126853136,
+      "scope": "986745583405684620037600682420041197310406059029494410671543360804072184344",
+      "runtimeHash": "0xa0ecb847398104467e7e07b884394129051ed9fd1c2d6d3da039d2eb0776d448",
+      "verifiedAt": "2026-10-10T15:38:58.693Z"
+    },
+    {
+      "id": "bsc-usdt",
+      "rpc": "https://bsc-dataseed2.bnbchain.org",
+      "head": 126853136,
+      "scope": "11181132001795220855862860800034800911871213289798281219038276101642096779135",
+      "runtimeHash": "0x49c35999498bfbde2e8a92439080cedd134cfbd4fc15c9b87f9d37425a962b22",
+      "verifiedAt": "2026-10-10T15:39:18.665Z"
+    },
+    {
+      "id": "xlayer-usdt",
+      "rpc": "https://rpc.xlayer.tech",
+      "head": 72877724,
+      "scope": "15480003336890116422069330168333981041403512310831120245039349815325840117177",
+      "runtimeHash": "0x5cd6fcfa4c34f7b19d6131c4cd607e7a86f31e6051864426cfcd711ff8f7f8e3",
+      "verifiedAt": "2026-10-10T15:39:50.551Z"
+    },
+    {
+      "id": "xlayer-bem",
+      "rpc": "https://rpc.xlayer.tech",
+      "head": 72877724,
+      "scope": "6881370604792698754729237588119562357415168959399775393600140493273551426386",
+      "runtimeHash": "0xf675d0290dcd1e9e25b2bf336fb2c10e9e95b8aecdb06c69a1abfd80f62918fd",
+      "verifiedAt": "2026-10-10T15:40:16.776Z"
+    },
+    {
+      "id": "xlayer-usdt",
+      "rpc": "https://xlayerrpc.okx.com",
+      "head": 72877781,
+      "scope": "15480003336890116422069330168333981041403512310831120245039349815325840117177",
+      "runtimeHash": "0x5cd6fcfa4c34f7b19d6131c4cd607e7a86f31e6051864426cfcd711ff8f7f8e3",
+      "verifiedAt": "2026-10-10T15:40:37.862Z"
+    },
+    {
+      "id": "xlayer-bem",
+      "rpc": "https://xlayerrpc.okx.com",
+      "head": 72877781,
+      "scope": "6881370604792698754729237588119562357415168959399775393600140493273551426386",
+      "runtimeHash": "0xf675d0290dcd1e9e25b2bf336fb2c10e9e95b8aecdb06c69a1abfd80f62918fd",
+      "verifiedAt": "2026-10-10T15:40:55.235Z"
+    }
+  ]
+}
