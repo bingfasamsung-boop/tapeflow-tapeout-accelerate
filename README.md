@@ -13,6 +13,13 @@ TapeFlow is an X Layer payment application for independent merchants, communitie
 | 29 November 2026 | The payment circuit preflight shows single, daily and recipient rules. The runnable Agent Kit adds MCP policy reads, unsigned payment intents and the custom \`tapeflow-hub\` x402 v2 scheme. |
 | 29 November 2026 | The DeWEB builder exports a self-contained checkout HTML file with a sandboxed preview, optional TapeOut-container payee and public receipt checks for live use. |
 
+## Production updates on 17 December 2026
+
+- Editing payment details clears the displayed receive code and requires a fresh code before sharing. The DeWEB checkout builder carries over the current recipient, token and amount, and requires a fresh export confirmation after edits.
+- The sandbox uses consistent USDT budget rules and restores the original network and page on exit.
+- Privacy libraries and proving assets load on demand. This release also updates the mobile QR layout, adds Korean checkout export and fills translation gaps in all three languages.
+- Escrow stores encrypted attachment payloads separately from order metadata. It checks order permissions before fetching attachments and verifies attachment integrity during backup.
+
 ## Verify the application
 
 \`\`\`sh
@@ -38,7 +45,7 @@ Open [the local X Layer sandbox](http://127.0.0.1:4173/?network=xlayer&demo=1#ho
 
 | Path | Contents |
 | --- | --- |
-| [\`public/\`](public/) | Complete public frontend snapshot from the 29 November release, including both chains, static assets, proving artifacts, the escrow interface and the published agent package. |
+| [\`public/\`](public/) | Complete public frontend snapshot from the 17 December release, including both chains, static assets, proving artifacts, the escrow interface and the published agent package. |
 | [\`contracts/\`](contracts/) · [\`tapeout/\`](tapeout/) | Solidity contracts, source tests and the TapeOut policy gate. |
 | [\`agent-kit/\`](agent-kit/) | MCP server, HTTP examples and custom x402 client, receipt and replay handling. |
 | [\`dev/escrow-negotiation/\`](dev/escrow-negotiation/) · [\`services/\`](services/) | Escrow backend with X Layer TapeRelay integration, claim relayer, merchant API, keeper and privacy operator source. |

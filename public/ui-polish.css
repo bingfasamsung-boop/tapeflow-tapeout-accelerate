@@ -60,3 +60,18 @@ body[data-lang="ko"]{word-break:keep-all;overflow-wrap:anywhere}
   .splash{transition:none}
   .splash-orbit{animation:none}
 }
+
+/* A long payment URL may produce a QR image wider than the mobile viewport. */
+#merchant-qr,#receive-output{min-width:0;overflow-wrap:anywhere;text-align:center}
+#merchant-qr img,#receive-output img{box-sizing:border-box;width:100%;max-width:280px;height:auto;display:block;margin:0 auto;background:white;border-radius:12px;padding:12px}
+#merchant-qr h2,#receive-output h2{overflow-wrap:anywhere}
+#merchant-qr button,#receive-output button{max-width:100%;white-space:normal;height:auto;min-height:42px}
+#privacy-load-note[hidden],#privacy-retry[hidden]{display:none!important}
+#privacy-load-note:not([hidden]){display:block;color:#5140b9;margin:0 0 15px;font-size:14px}
+#privacy-retry{margin-bottom:12px;color:#5140b9}
+#privacy-health-status{overflow-wrap:anywhere}
+@media(max-width:480px){
+  #merchant-qr{padding:12px}
+  #merchant-form .form-split{grid-template-columns:minmax(0,1fr)}
+  #merchant-form button,#receive-form button{max-width:100%;white-space:normal;height:auto;min-height:44px}
+}

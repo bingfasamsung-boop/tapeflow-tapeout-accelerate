@@ -374,10 +374,10 @@
       const isAdmin=Boolean(account)&&account.toLowerCase()===admin.toLowerCase(),updatedAt=Number(price.updatedAt||price[1]),age=updatedAt?Math.max(0,Math.floor(Date.now()/1000)-updatedAt):null,fresh=age!==null&&age<=3600;
       $("oracle-publisher-auth").textContent=authorized?"已授权":"等待管理员授权";
       $("oracle-publisher-price").textContent=updatedAt?`$${Number(E.formatUnits(price.priceE18||price[0],18)).toLocaleString(undefined,{maximumFractionDigits:6})} · ${age<60?"刚刚":`${Math.floor(age/60)}分钟前`}`:"等待首次发布";
-      $("oracle-publisher-role").textContent=mode?.isWatchMode?modeText('只读观察 · '+(isAdmin?'管理员地址':'普通地址'),'Watch-only · '+(isAdmin?'Admin address':'Public address')):isAdmin?"价格注册表管理员":(account?"普通钱包":"尚未连接");
+      $("oracle-publisher-role").textContent=mode?.isWatchMode?modeText('只读观察 · '+(isAdmin?'管理员地址':'普通地址'),'Watch-only · '+(isAdmin?'Admin address':'Public address'),'관찰 · '+(isAdmin?'관리자 주소':'일반 주소')):isAdmin?"价格注册表管理员":(account?"普通钱包":"尚未连接");
       badge.textContent=authorized?(fresh?"运行中":"已授权待启动"):"待授权";badge.classList.toggle("ready",authorized&&fresh);
       button.disabled=authorized||!isAdmin;button.textContent=authorized?"价格签名者已授权":(isAdmin?"授权价格签名者":(account?"仅管理员钱包可授权":"连接管理员钱包授权"));
-      if(mode?.isWatchMode){button.disabled=true;button.textContent=modeText('只读观察，不能授权','Watch-only: authorization disabled')}
+      if(mode?.isWatchMode){button.disabled=true;button.textContent=modeText('只读观察，不能授权','Watch-only: authorization disabled','읽기 전용 모드에서는 승인할 수 없습니다.')}
       if(authorized&&fresh)setMessage("oracle-publisher-status",`价格源运行正常，最近一次链上报价在 ${new Date(updatedAt*1000).toLocaleString()}。`,"success");
       else if(authorized)setMessage("oracle-publisher-status","链上授权已完成，价格发布器正在等待启动。","success");
       else setMessage("oracle-publisher-status",`请使用管理员钱包 ${short(admin)} 完成一次链上授权。`);
@@ -406,11 +406,20 @@
     $$('[data-page]').forEach(n=>n.classList.toggle("active",n.dataset.page===page));
     $$('[data-page-link]').forEach(n=>n.classList.toggle("active",n.dataset.pageLink===page));
     if(page==="packet")packetHistory?.sync();
+    if(page==="veil"&&!privacyStarted)void checkPrivacyHealth();
     $("page-title").textContent=titleMap[page]||"TapeFlow"; history.replaceState(null,"",`#${page}`); window.scrollTo({top:0,behavior:"smooth"});
   }
   Object.assign(EN,{"未到期":"Not due yet","已到期":"Due","不可取消":"Cannot cancel","仅付款人可取消":"Payer only","连接钱包领取":"Connect wallet to claim","已领取":"Claimed","已取消":"Cancelled","已退款":"Refunded","暂无任务":"No task selected","请输入正确的任务编号":"Enter a valid task ID","定时任务不存在":"Scheduled task not found","复制失败，请手动复制示例":"Copy failed. Please copy the example manually."});
   const languageUI=window.TapeFlowI18n.create({en:EN,placeholders:{"0x...":"0x...","输入红包码":"Enter packet code","输入口令":"Enter password","选填":"Optional","留空由付款人填写":"Leave blank for payer to enter","设置个性口令":"Set a custom password","选填，例如 团队激励 / 生日礼物":"Optional, e.g. team incentive / birthday gift","锁仓编号":"Lock ID","例如：收到的内容与约定不符，申请退款。":"Example: the delivery does not match the agreement; I request a refund.","例如：文件名、订单号或证据链接":"Example: filename, order number, or evidence link"}});
-  function setLanguage(lang){return languageUI.setLanguage(lang)}
+  function setLanguage(lang){
+    const locale=languageUI.setLanguage(lang);
+    // Keep the original token symbols and pool addresses unchanged.
+    for(const option of $("privacy-asset-select").options){
+      const asset=P3_ASSETS.find(a=>a.pool===option.value);
+      if(asset&&asset.asset===P3_NATIVE_ASSET)option.textContent=asset.symbol+" · "+languageUI.translate("原生币");
+    }
+    return locale;
+  }
 
   function sessionAccounts(session){
     const rows=session?.namespaces?.eip155?.accounts||[];
@@ -516,7 +525,7 @@
     renderScheduleActions();
     walletBalances.reset();
     packetHistory?.sync();
-    if(mode?.isWatchMode){$("wallet-label").textContent=modeText('只读 · ','Watch · ')+short(account);$("wallet-button").title=modeText('只读观察地址','Watch-only address');$("wallet-button").setAttribute("aria-label",modeText('只读观察地址','Watch-only address'))}
+    if(mode?.isWatchMode){$("wallet-label").textContent=modeText('只读 · ','Watch · ','관찰 · ')+short(account);$("wallet-button").title=modeText('只读观察地址','Watch-only address','읽기 전용 주소');$("wallet-button").setAttribute("aria-label",modeText('只读观察地址','Watch-only address','읽기 전용 주소'))}
   }
   const boundWalletProviders=new WeakSet();
   function bindInjectedWalletEvents(provider){if(provider.isTapeFlowOkxConnect||boundWalletProviders.has(provider))return;boundWalletProviders.add(provider);provider.on?.('accountsChanged',accounts=>handleWalletAccountsChanged(accounts,provider));provider.on?.('chainChanged',()=>{if(activeWalletProvider===provider&&!walletNetworkNavigation)location.reload()})}
@@ -532,7 +541,7 @@
   function showWalletAccount(){
     if(!account)return;
     $("wallet-account-address").textContent=account;$("wallet-button").setAttribute("aria-expanded","true");$("wallet-account-dialog").showModal();
-    if(mode?.isWatchMode){$("wallet-account-dialog").querySelector('h2').textContent=modeText('只读观察地址','Watch-only address');$("disconnect-wallet").textContent=modeText('退出只读观察','Exit watch-only')}
+    if(mode?.isWatchMode){$("wallet-account-dialog").querySelector('h2').textContent=modeText('只读观察地址','Watch-only address','읽기 전용 주소');$("disconnect-wallet").textContent=modeText('退出只读观察','Exit watch-only','관찰 종료')}
   }
   function clearWalletState(message="钱包已断开"){
     walletInstallEpoch++;
@@ -614,6 +623,43 @@
   }
 
   $("pay-form").addEventListener("submit",async e=>{e.preventDefault();try{const token=selected("pay-token"),recipient=$("pay-recipient").value,amount=$("pay-amount").value,memo=$("pay-memo").value,useHub=$("pay-use-hub").checked;validAddress(recipient);const units=parseAmount(amount,token);await assertKnownWalletBalance(token,units);askConfirm("确认付款",[["网络",CFG.chainName],["币种与金额",`${amount} ${token.symbol}`],["完整收款地址",recipient],["订单备注",memo||"无"]],()=>sendPayment({token,recipient,amount,memo,useHub}))}catch(e2){setMessage("pay-status",errText(e2),"error")}});
+  // A shareable request belongs to the precise values used to generate it.
+  const requestDrafts={
+    receive:{fields:["receive-recipient","receive-token","receive-amount","receive-memo"],output:"receive-output",status:"receive-status"},
+    merchant:{fields:["merchant-reference","merchant-token","merchant-recipient","merchant-amount"],output:"merchant-qr",status:"merchant-status"}
+  };
+  let merchantOrder=null,verificationId=0;
+  const draftKey=draft=>JSON.stringify(draft.fields.map(id=>$(id).value));
+  function clearVerification(){
+    verificationId++;
+    setMessage("merchant-verify-status","");
+    $("merchant-verify").disabled=!merchantOrder;
+  }
+  function invalidateRequest(key){
+    const d=requestDrafts[key];
+    if(!d.generated||d.generated===draftKey(d))return;
+    d.generated=null;
+    const box=$(d.output);
+    box.classList.add("empty");
+    box.replaceChildren();
+    const hint=document.createElement("p");
+    hint.textContent=key==="merchant"?"订单已修改，请重新生成付款链接。":"收款信息已修改，请重新生成收款码。";
+    box.append(hint);
+    setMessage(d.status,"");
+    if(key==="merchant"){
+      merchantOrder=null;
+      $("merchant-tx").value="";
+      clearVerification();
+    }
+  }
+  for(const [key,draft] of Object.entries(requestDrafts)){
+    for(const id of draft.fields)for(const event of ["input","change"])$(id).addEventListener(event,()=>invalidateRequest(key));
+    $(key+"-form").addEventListener("submit",()=>invalidateRequest(key));
+    $(key+"-form").addEventListener("reset",()=>queueMicrotask(()=>invalidateRequest(key)));
+  }
+  for(const event of ["input","change"])$("merchant-tx").addEventListener(event,clearVerification);
+  clearVerification();
+  window.addEventListener("pageshow",()=>{for(const key of Object.keys(requestDrafts))invalidateRequest(key)});
   $("receive-form").addEventListener("submit",e=>{e.preventDefault();try{
     const amount=optionalRequestAmount($("receive-amount").value),token=selected("receive-token");
     const req={v:1,chainId:CFG.chainId,token:token.address,recipient:validAddress($("receive-recipient").value),...(amount?{amount}:{}),memo:$("receive-memo").value};
@@ -622,7 +668,7 @@
     showQR("receive-output",link,"扫码付款",amount?`${amount} ${token.symbol}`:`${token.symbol} · 金额由付款人填写`,true);
     setMessage("receive-status",amount?"收款码已生成，可复制链接或让对方扫码。":"收款码已生成，付款人扫码后需自行填写金额。","success")
   }catch(e2){setMessage("receive-status",errText(e2),"error")}});
-  $("use-my-address").onclick=async()=>{try{await ensureWallet();$("receive-recipient").value=account}catch(e){setMessage("receive-status",errText(e),"error")}};
+  $("use-my-address").onclick=async()=>{try{await ensureWallet();$("receive-recipient").value=account;invalidateRequest("receive")}catch(e){setMessage("receive-status",errText(e),"error")}};
 
   let packetCreateBusy=false;
   const packetRecipientInputs=()=>$$('#packet-recipients input');
@@ -1326,7 +1372,39 @@
     document.querySelector('[data-page="veil"] .heading em').textContent=`${P3.symbol} · ${CFG.chainName}`;
     $("shielded-deposit-submit").textContent="主网门槛核验中";
   }
-  function checkPrivacyHealth(){if(privacyBusy)return Promise.resolve(privacyReady);return runPrivacyOperation(checkSelectedPrivacyHealth)}
+  let privacyStarted=false,privacySdkLoading=null;
+  // No SDK or proving files are needed until the user actually opens the pool.
+  function loadPrivacySdk(){
+    if(window.TapeFlowPrivacy?.Circuits)return Promise.resolve();
+    if(!privacySdkLoading){
+      privacySdkLoading=new Promise((resolve,reject)=>{
+        const script=document.createElement("script");
+        script.src="./vendor/tapeflow-privacy-sdk.js?release=2.9.1";
+        const fail=()=>{script.remove();reject(new Error("隐私组件加载失败"))};
+        script.onerror=fail;
+        script.onload=()=>window.TapeFlowPrivacy?.Circuits?resolve():fail();
+        document.head.append(script);
+      }).catch(error=>{privacySdkLoading=null;throw error});
+    }
+    return privacySdkLoading;
+  }
+  async function checkPrivacyHealth(){
+    if(privacyBusy)return privacyReady;
+    privacyStarted=true;
+    const notice=$("privacy-load-note"),retry=$("privacy-retry");
+    notice.hidden=false;
+    retry.hidden=true;
+    notice.textContent=window.TapeFlowPrivacy?"正在核验资金池与证明文件…":"正在加载隐私组件，首次使用需要下载证明文件…";
+    try{
+      return await runPrivacyOperation(checkSelectedPrivacyHealth);
+    }catch(error){
+      setMessage("privacy-health-status",errText(error),"error");
+      return false;
+    }finally{
+      notice.hidden=true;
+      retry.hidden=privacyReady;
+    }
+  }
   const privacyFormat=value=>`${E.formatUnits(value,P3.decimals)} ${P3.symbol}`;
   function privacyPoolInfo(scope){return{chainId:CFG.chainId,address:E.getAddress(P3.pool),scope,deploymentBlock:BigInt(P3.deploymentBlock)}}
   function privacyStatus(id,text,ok){const n=$(id);if(!n)return;n.textContent=text;n.classList.toggle("ok",ok);n.classList.toggle("bad",!ok)}
@@ -1358,6 +1436,8 @@
   async function checkSelectedPrivacyHealth(){
     privacyCoreReady=false;privacyReady=false;privacyRuntime=null;$("shielded-deposit-submit").disabled=true;$("shielded-balance-load").disabled=true;$("shielded-withdraw-submit").disabled=true;$("shielded-ragequit-submit").disabled=true;
     const failures=[];
+    $("shielded-deposit-submit").textContent="主网门槛核验中";
+    const sdk=loadPrivacySdk().then(()=>{ $("privacy-load-note").textContent="正在核验资金池与证明文件…";return null },error=>error);
     setMessage("privacy-health-status","正在核验合约字节码、电路哈希、ASP与Relayer…");
     try{
       if(!E.isAddress(P3.entrypoint||"")||!E.isAddress(P3.pool||"")||!Number.isSafeInteger(P3.deploymentBlock)||P3.deploymentBlock<=0)throw new Error("EntryPoint、资金池或部署区块尚未写入公开配置");
@@ -1370,15 +1450,19 @@
       privacyStatus("privacy-verifier-status",`已核验 · ${short(withdrawVerifier)} / ${short(ragequitVerifier)}`,true);privacyStatus("privacy-pool-status",`已核验 · scope ${String(scope).slice(0,10)}…`,true);
     }catch(x){failures.push(errText(x));privacyStatus("privacy-verifier-status","未通过",false);privacyStatus("privacy-pool-status","未通过",false)}
     try{
+      const loadError=await sdk;if(loadError)throw loadError;
+      $("privacy-load-note").textContent="正在加载并校验本地证明文件…";
       if(!window.TapeFlowPrivacy)throw new Error("浏览器证明SDK没有加载");const circuits=new window.TapeFlowPrivacy.Circuits({baseUrl:new URL("./",location.href).href,browser:true});await circuits.initArtifacts("latest");privacyRuntime={circuits,sdk:new window.TapeFlowPrivacy.PrivacyPoolSDK(circuits)};privacyStatus("privacy-prover-status","已核验 · 本地电路哈希匹配",true);
     }catch(x){failures.push(errText(x));privacyStatus("privacy-prover-status","未通过",false)}
     privacyCoreReady=$("privacy-pool-status").classList.contains("ok")&&$("privacy-verifier-status").classList.contains("ok")&&$("privacy-prover-status").classList.contains("ok");
     $("shielded-ragequit-submit").disabled=!privacyCoreReady;
+    $("privacy-load-note").textContent="正在核验隐私服务状态…";
     try{if(!P3.asp)throw new Error("ASP服务尚未配置");const asp=await jsonHealth(P3.asp,"/health?pool="+encodeURIComponent(P3.pool));if(asp.ok!==true||Number(asp.chainId)!==CFG.chainId||asp.serviceWalletsFunded!==true||!sameAddress(asp.entrypoint,P3.entrypoint)||!sameAddress(asp.pool,P3.pool)||!sameAddress(asp.poolAsset,P3.asset)||asp.rootPublished!==true)throw new Error("ASP健康检查未通过或资产不匹配");privacyStatus("privacy-asp-status",`在线 · ${CFG.chainName}`,true)}catch(x){failures.push(errText(x));privacyStatus("privacy-asp-status","未通过",false)}
     try{if(!P3.relayer)throw new Error("Relayer尚未配置");const relayHealth=await jsonHealth(P3.relayer,"/health/ready"),supported=relayHealth.supportedAssets?.find(a=>sameAddress(a.asset,P3.asset));if(relayHealth.ok!==true||Number(relayHealth.chainId)!==CFG.chainId||!sameAddress(relayHealth.entrypoint,P3.entrypoint)||!sameAddress(relayHealth.signer,CFG.services.privacyRelayerSigner)||relayHealth.funded!==true||!supported||supported.feeMode!==P3.feeMode||(P3.withdrawFeeBps!==undefined&&Number(supported.feeBps)!==P3.withdrawFeeBps))throw new Error("Relayer网络、资产、资金或费率核验未通过");privacyStatus("privacy-relayer-status","在线",true)}catch(x){failures.push(errText(x));privacyStatus("privacy-relayer-status","未通过",false)}
     privacyReady=privacyCoreReady&&$("privacy-asp-status").classList.contains("ok")&&$("privacy-relayer-status").classList.contains("ok");
     $("privacy-ready-label").textContent=privacyReady?(CFG.localDevelopment?"本地测试服务通过":"服务检查通过"):"检查未通过 · 暂停存款";
     if(privacyReady){$("shielded-deposit-submit").disabled=false;$("shielded-deposit-submit").textContent="下载恢复文件并存款";$("shielded-balance-load").disabled=false;setMessage("privacy-health-status",CFG.localDevelopment?"全部检查通过，可进行本地测试资产操作。":"全部检查通过，可进行此网络资金操作。","success")}else setMessage("privacy-health-status",`${failures.join("；")||"主网上线门槛未通过"}；公众存款保持关闭${privacyCoreReady?"，紧急退出仍可用":""}。`,"error");
+    if(!privacyReady)$("shielded-deposit-submit").textContent="核验未通过，存款已暂停";
     return privacyReady;
   }
   function assertPrivacyStack(){if(!privacyReady)throw new Error("主网上线门槛尚未全部通过，公众存款保持关闭")}
@@ -1425,6 +1509,7 @@
     renderPrivacyAssetUi();await checkPrivacyHealth();
   };
   $("privacy-health-check").onclick=checkPrivacyHealth;
+  $("privacy-retry").onclick=checkPrivacyHealth;
   $("shielded-balance-load").onclick=()=>runPrivacyOperation(loadPrivacyBalance);
   $("shielded-use-max").onclick=()=>{if(privacyWithdrawalSession)$("shielded-withdraw-amount").value=E.formatUnits(privacyWithdrawalSession.max,P3.decimals)};
   $("shielded-note-file").addEventListener("change",resetPrivacyWithdrawalSession);$("shielded-note-password").addEventListener("input",resetPrivacyWithdrawalSession);
@@ -1495,14 +1580,26 @@
   $("cross-refund").onclick=async()=>{try{await transact("cross-manage-status","跨链意图退款",()=>intent().refund($("cross-intent-id").value))}catch{}};
 
 
-  let merchantOrder=null;
   $("merchant-form").addEventListener("submit",e=>{e.preventDefault();try{
     const t=selected("merchant-token"),recipient=A.address($("merchant-recipient").value),amount=$("merchant-amount").value,reference=$("merchant-reference").value.trim(),units=A.amount(amount,t.decimals);
-    merchantOrder={chainId:CFG.chainId,recipient,token:t.address,minimumAmount:units,referenceId:hashText(reference),hub:configured("hub")};
+    const nextOrder={chainId:CFG.chainId,recipient,token:t.address,minimumAmount:units,referenceId:hashText(reference),hub:configured("hub")};
     const link=window.TapeFlowMerchant.createPayment({baseUrl:location.href,chainId:CFG.chainId,token:t.address,recipient,amount,orderId:reference,useHub:true});
-    showQR("merchant-qr",link,`订单 ${escapeHtml(reference)}`,`${escapeHtml(amount)} ${escapeHtml(t.symbol)}`,true);setMessage("merchant-status","订单链接已生成；付款将通过 Hub 绑定订单号。","success");
+    showQR("merchant-qr",link,`订单 ${escapeHtml(reference)}`,`${escapeHtml(amount)} ${escapeHtml(t.symbol)}`,true);merchantOrder=nextOrder;clearVerification();setMessage("merchant-status","订单链接已生成；付款将通过 Hub 绑定订单号。","success");
   }catch(x){setMessage("merchant-status",errText(x),"error")}});
-  $("merchant-verify").onclick=async()=>{try{if(!merchantOrder)throw new Error("请先生成订单");const r=await A.verifyTransfer(readProvider(),{...merchantOrder,txHash:$("merchant-tx").value.trim(),confirmations:CFG.localDevelopment?2:12});setMessage("merchant-verify-status",`到账核验通过 · ${r.confirmations} 个确认 · ${r.txHash}`,"success")}catch(x){setMessage("merchant-verify-status",errText(x),"error")}};
+  $("merchant-verify").onclick=async()=>{
+    invalidateRequest("merchant");
+    if(!merchantOrder)return;
+    const id=++verificationId,order=merchantOrder,txHash=$("merchant-tx").value.trim();
+    const current=()=>id===verificationId&&order===merchantOrder&&txHash===$("merchant-tx").value.trim()
+      &&requestDrafts.merchant.generated===draftKey(requestDrafts.merchant);
+    $("merchant-verify").disabled=true;
+    setMessage("merchant-verify-status","正在核验订单到账…");
+    try{
+      const r=await A.verifyTransfer(readProvider(),{...order,txHash,confirmations:CFG.localDevelopment?2:12});
+      if(current())setMessage("merchant-verify-status",`到账核验通过 · ${r.confirmations} 个确认 · ${r.txHash}`,"success");
+    }catch(x){if(current())setMessage("merchant-verify-status",errText(x),"error")}
+    finally{if(id===verificationId){invalidateRequest("merchant");if(current())$("merchant-verify").disabled=false}}
+  };
 
   function findEventId(receipt,name,key){const iface=new E.Interface(HUB_ABI);for(const log of receipt.logs){try{const p=iface.parseLog(log);if(p?.name===name)return p.args[key].toString()}catch{}}}
   function findIntentId(receipt){const iface=new E.Interface(INTENT_ABI);for(const log of receipt.logs){try{const p=iface.parseLog(log);if(p?.name==="IntentCreated")return p.args.intentId.toString()}catch{}}}
@@ -1516,7 +1613,17 @@
     return url.href;
   }
   function qrData(text){const q=window.qrcode(0,"M");q.addData(text);q.make();return q.createDataURL(6,10)}
-  function showQR(id,link,title,sub,copy){const n=$(id);n.classList.remove("empty");n.innerHTML=`<img src="${qrData(link)}" alt="QR"><h2>${title}</h2><p>${sub}</p><button class="ghost" type="button">${copy?"复制付款链接":"复制链接"}</button>`;n.querySelector("button").onclick=()=>navigator.clipboard.writeText(link).then(()=>toast("链接已复制"))}
+  function showQR(id,link,title,sub,copy){const n=$(id);n.classList.remove("empty");n.innerHTML=`<img src="${qrData(link)}" alt="QR"><h2>${title}</h2><p>${sub}</p><button class="ghost" type="button">${copy?"复制付款链接":"复制链接"}</button>`;
+    const key=id==="merchant-qr"?"merchant":"receive",draft=requestDrafts[key];
+    draft.generated=draftKey(draft);
+    const button=n.querySelector("button");
+    button.onclick=async()=>{
+      invalidateRequest(key);
+      if(!draft.generated||!button.isConnected)return;
+      try{await navigator.clipboard.writeText(link);if(button.isConnected)toast("链接已复制")}
+      catch{if(button.isConnected)toast("复制失败，请检查浏览器剪贴板权限。")}
+    };
+  }
   function showWalletConnect(){
     if(mode?.isWatchMode){showReadOnlyPrompt();return}
     walletChoices.refresh();
@@ -1809,7 +1916,7 @@
     shareLink:row=>makeLink("packet",{id:row.id,hub:row.generation}),
     openDetails:async row=>{navigate("packet");$("packet-id").value=packetCode(row.id,row.generation);activePacketGeneration=row.generation;await loadPacket();$("packet-detail").scrollIntoView({behavior:"smooth",block:"center"})}
   });
-  renderTokens();renderSettings();applyNetworkUi();renderPrivacyAssetUi();loadDefaultArbiter();packetUI("equal");lockUI();updateEscrowTotal();checkPrivacyHealth().catch(()=>{});
+  renderTokens();renderSettings();applyNetworkUi();renderPrivacyAssetUi();loadDefaultArbiter();packetUI("equal");lockUI();updateEscrowTotal();
   if(CFG.localDevelopment){
     const localName=isBsc?"BSC":"X Layer";
     document.title=`TapeFlow · ${localName} 本地测试`;

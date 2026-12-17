@@ -33,7 +33,7 @@ const bytes32=value=>typeof value==='string'&&/^0x[0-9a-f]{64}$/i.test(value);
 const profileKey=(chain,wallet)=>chain+':'+wallet.toLowerCase();
 function participant(o,w){return same(o.creator,w)||same(o.buyer,w)||same(o.seller,w)}
 function room(data,id,w){const o=data.orders[id];check(o&&participant(o,w),404,'订单不存在或当前钱包无权查看');return o}
-function baseOrderView(o,w,data){const copy=structuredClone(o);delete copy.inviteHash;delete copy.inviteCipher;delete copy.attachments;copy.myEnvelope=copy.envelopes[w.toLowerCase()]||null;copy.otherHasEnvelope=Boolean(copy.envelopes[(same(w,o.buyer)?o.seller:o.buyer).toLowerCase()]);copy.evidenceStored=Object.fromEntries(Object.keys(o.chainState?.evidenceAuthorized||{}).map(address=>[address,Boolean(o.envelopes[address])]));delete copy.envelopes;copy.creatorPublicKey=data.profiles[profileKey(o.chainId,o.creator)]?.publicKey;const other=same(w,o.buyer)?o.seller:o.buyer;copy.otherPublicKey=data.profiles[profileKey(o.chainId,other)]?.publicKey||null;return copy}
+function baseOrderView(o,w,data){const {inviteHash,inviteCipher,attachments,...visible}=o;const copy=structuredClone(visible);copy.myEnvelope=copy.envelopes[w.toLowerCase()]||null;copy.otherHasEnvelope=Boolean(copy.envelopes[(same(w,o.buyer)?o.seller:o.buyer).toLowerCase()]);copy.evidenceStored=Object.fromEntries(Object.keys(o.chainState?.evidenceAuthorized||{}).map(address=>[address,Boolean(o.envelopes[address])]));delete copy.envelopes;copy.creatorPublicKey=data.profiles[profileKey(o.chainId,o.creator)]?.publicKey;const other=same(w,o.buyer)?o.seller:o.buyer;copy.otherPublicKey=data.profiles[profileKey(o.chainId,other)]?.publicKey||null;return copy}
 function editable(o){check(!o.cancelled&&!o.frozen,409,'订单已取消或规则已固定，不能修改');check(Date.now()<o.inviteExpiresAt||o.joined,410,'邀请已过期')}
 export async function startServer({port=8894,directory=path.join(base,'.local'),demo=false,readToken=chainReadToken,chain:configuredChain,localKeeper=false,publicOrigin=null,canaryWallets=null,fundingEnabled=true,evidenceRecoveryIntervalMs=30000,mainnetTapeSendEnabled=false,mainnetTapeSendFactory=null}={}){
   if(publicOrigin){const parsed=new URL(publicOrigin);check(parsed.protocol==='https:'&&parsed.origin===publicOrigin&&!parsed.username&&!parsed.password&&!demo&&!localKeeper,400,'正式来源必须是 HTTPS，且关闭所有演示模式')}
@@ -227,7 +227,7 @@ export async function startServer({port=8894,directory=path.join(base,'.local'),
         check(false,404,'聊天接口不存在');
       }
       if(req.method==='GET'&&!action)return send(200,view(await authorizedRoom(id,w),w,store.data));
-      if(req.method==='GET'&&action?.startsWith('attachments/')){const o=await authorizedRoom(id,w),file=o.attachments[action.slice(12)];check(file,404,'附件不存在');return send(200,{cipher:file.cipher})}
+      if(req.method==='GET'&&action?.startsWith('attachments/')){await authorizedRoom(id,w);const cipher=store.readAttachment(id,action.slice(12));check(cipher,404,'附件不存在');return send(200,{cipher})}
       if(action?.startsWith('funding/')){
         check(chain,409,'资金合约尚未配置，请启动本地完整流程或由钱包部署 V3');const o=await authorizedRoom(id,w);check(o.chainId===session.chainId,403,'订单与钱包网络不匹配');const op=action.slice(8);
         if(['context','prepare','authorize'].includes(op))check(fundingEnabled,409,'主网付款暂未开放：先完成仲裁公钥登记及专用 RPC 配置');

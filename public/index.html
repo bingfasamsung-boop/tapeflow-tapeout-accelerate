@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><script src="./mode-boot.js?v=20261129"></script><link rel="stylesheet" href="./wallet-mode.css?v=20261129">
+<head><script src="./mode-boot.js?v=20261217"></script><link rel="stylesheet" href="./wallet-mode.css?v=20261129">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#1268f3" />
@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="./privacy.css?v=260" />
   <link rel="stylesheet" href="./wallet-menu.css?v=290" />
   <link rel="stylesheet" href="./header-controls.css?v=2" />
-  <link rel="stylesheet" href="./ui-polish.css?v=20261009-feature-icons" />
+  <link rel="stylesheet" href="./ui-polish.css?v=20261217" />
 <style>.packet-recipients{display:grid;gap:12px}.packet-recipients.hidden{display:none}.packet-recipient-item{margin-bottom:12px}.packet-recipient-item .input-action input{min-width:0}.packet-recipient-item button{white-space:nowrap}.packet-recipient-summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}</style><link rel="stylesheet" href="./packet-welcome.css?release=20261013-packet-query-states" /><link rel="stylesheet" href="./packet-mobile-entry.css?release=20261013-mobile-entry" /><link rel="stylesheet" href="./packet-history.css?release=20261015-click-history" /><link rel="stylesheet" href="./packet-token-picker.css?release=20261015-token-logos" /><link rel="stylesheet" href="./network-logo-picker.css?release=20261015-chain-logos" /><link rel="stylesheet" href="./presentation-20261021.css?v=1"><link rel="stylesheet" href="./usability-20261127.css?v=1"><link rel="stylesheet" href="./presentation-refinements.css?v=20261127-r2"></head>
 <body>
   <div id="splash" class="splash" aria-label="TapeFlow">
@@ -377,6 +377,8 @@
               <div><span>服务费</span><b>存入金额的 1%</b><small id="privacy-fee-label">按 OKB 从存款中收取</small></div>
             </div>
             <div class="privacy-warning"><b>P3 资金池模式</b><div class="privacy-warning-copy"><span>通过 ZK 证明退出，收款人看到的是资金池/Relayer，而不是原存款钱包。协议不设置单笔存款上限；普通退出仍会公开收款地址与退出金额。当前版本未经独立审计，请自行评估存款规模。</span><small>运营方 ASP 会收到请求中的公开承诺/标签与收款地址；当前模式不提供对运营方不可关联的保证。</small></div></div>
+            <p class="message" id="privacy-load-note" role="status" hidden></p>
+            <button id="privacy-retry" type="button" class="ghost" hidden>重试隐私服务核验</button>
             <p id="privacy-health-status" class="message" role="status" aria-live="polite"></p>
             <div class="two-column">
               <form id="shielded-deposit-form" class="card form-card">
@@ -481,9 +483,9 @@
 POST /v1/payments/verify
 GET  /v1/orders/ORDER-001
 
-Authorization: Bearer &lt;后端密钥&gt;
-状态: pending / paid
-回调: HMAC-SHA256</code></pre><button id="copy-api-example">复制 SDK 示例</button><a href="./merchant-sdk.js?release=2.11.3-bsc-advanced" download>下载 SDK</a></div>
+Authorization: Bearer &lt;SERVER_API_KEY&gt;
+status: pending / paid
+webhook: HMAC-SHA256</code></pre><button id="copy-api-example">复制 SDK 示例</button><a href="./merchant-sdk.js?release=2.11.3-bsc-advanced" download>下载 SDK</a></div>
             <div class="card api-card"><span>03</span><h2>AI Agent付款</h2><pre><code>policy: {
   singleLimit: "0.1",
   dailyLimit: "1",
@@ -628,17 +630,16 @@ Authorization: Bearer &lt;后端密钥&gt;
   <script src="./vendor/jsQR.js"></script>
   <script src="./vendor/tapeflow-tapesend.js?release=2.10.3"></script>
   <script src="./vendor/tapeflow-case-crypto.js"></script>
-  <script src="./vendor/tapeflow-privacy-sdk.js?release=2.9.1"></script>
   <script src="./config.js?release=20261011-packet-v6-r2"></script>
   <script src="./advanced-core.js?release=2.11.3-bsc-advanced"></script>
   <script src="./merchant-sdk.js?release=2.11.3-bsc-advanced"></script>
   <script src="./packet-claim-core.js?release=packet-v6"></script>
   <script src="./packet-multi-core.js?release=packet-v6"></script>
-  <script src="./i18n-ko.js?release=20261127-usability-r1"></script>
+  <script src="./i18n-ko.js?release=20261217"></script>
   <script src="./wallet-balance-ui.js?release=2.11.6-wallet"></script>
   <script src="./packet-welcome.js?release=20261013-mobile-entry"></script>
   <script src="./packet-mobile-entry.js?release=20261013-mobile-entry"></script>
-  <script type="module" src="./entry-mode.mjs?v=20261129"></script>
+  <script type="module" src="./entry-mode.mjs?v=20261217"></script>
   <link rel="stylesheet" href="./asset-token-picker.css?v=20261021">
 </body>
 </html>
